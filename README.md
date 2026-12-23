@@ -29,7 +29,9 @@ What it contains: 2,244 neurons recorded in 8 sessions from 2 monkeys (A and T) 
 
 ### Setting up the data
 
-`notebooks/00_data_analysis.ipynb` downloads the dataset with `kagglehub`. The notebooks expect this layout (the `data` folder is not in git because it is large):
+On Kaggle, attach the `ethantrepka1/stsbench` dataset using **Add Input** and select a **GPU** accelerator in Notebook options. The Notebooks automatically locate `dorsal_stream_dataset.pickle` under `/kaggle/input`; no API token or download step is needed. They use CUDA when available and save caches/results under `/kaggle/working`, since Kaggle inputs are read-only.
+
+For local runs, place the downloaded data in `data/`. The notebooks expect this layout (the `data` folder is not in git because it is large):
 
 ```
 data/
@@ -42,10 +44,12 @@ data/
 
 | Notebook | What it does |
 |---|---|
-| `00_data_analysis.ipynb` | Downloads and loads the data, checks it against the paper, and makes a first set of plots. |
+| `00_data_analysis.ipynb` | Loads the data, checks it against the paper, and makes a first set of plots. |
 | `01_baseline_reproduction.ipynb` | Rebuilds the paper's 3D CNN-5 step by step and computes the paper's test score. |
+| `03_residual_3dcnn5.ipynb` | Tests a 3D CNN-5 model with residual connections. |
+| `04_depth_search.ipynb` | Compares residual CNN depths from 3 to 9 layers. |
 
-To run them, install the libraries (the first code cell of each notebook does this with `%pip install`): numpy, pandas, matplotlib, opencv-python-headless, pillow, tqdm and torch.
+Kaggle's notebook image provides the main scientific Python and PyTorch libraries used here. If running locally, install numpy, pandas, matplotlib, opencv-python-headless, pillow, tqdm and torch.
 
 `01_baseline_reproduction.ipynb` starts with `QUICK_TEST = True`, a tiny run (200 videos, 2 epochs) that only checks the code works. Set it to `False` for the real run. At the time of writing the notebook has not been run yet, so there are no reproduction results here.
 
@@ -62,7 +66,7 @@ To run them, install the libraries (the first code cell of each notebook does th
 
 We read the authors' encoding code in full before reproducing it. The main points:
 
-- **The paper's "R²" is a squared correlation.** For each neuron, they take the Pearson correlation between the predictions and the 40 test responses, square it, and average over neurons (standard error across neurons). This is not the usual R² (1 minus the squared error divided by the total variation), which is stricter because it also punishes predictions of the wrong size. To reproduce the paper's 0.338 for the 3D CNN-5 we use the squared correlation, and we also report the usual R² for comparison.
+- **The paper's "R²" is a squared correlation.** For each neuron, we take the Pearson correlation between predictions and the 40 test responses, square it, and average over neurons (reporting the standard error across neurons). We use this paper-defined score throughout; the published 3D CNN-5 value is 0.338.
 - **Data preparation:** every video gets the same 150 x 150 pixel crop (top-left corner at row 115, column 260), resized to 64 x 64 for the 3D CNN models. Training responses look like single trials, while each test response is an average over many repeats.
 - **Neuron filter:** reliability above 0.5, mean training rate above 2 Hz, and a non-zero test mean.
 - **Validation:** a random 10% of the training videos (seed 42), not grouped by source video.
